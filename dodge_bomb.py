@@ -3,6 +3,8 @@ import random
 import sys
 import pygame as pg
 import time
+import math
+
 
 WIDTH, HEIGHT = 1100, 650
 DELTA = {
@@ -91,6 +93,26 @@ def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
     }
     return kk_dict
 
+def calc_orientation(org: pg.Rect, dst: pg.Rect, current_xy: tuple[float, float]) -> tuple[float, float]:
+    """
+    引数：爆弾Rect, こうかとんRect, 現在のベクトル（タプル）
+    実行内容：vx,vyにこうかとんのいる方向にベクトルを設定する。
+    戻り値:
+        tuple[float, float]: 移動すべき方向をベクトル（vx, vy）を返す
+    """
+    dx = dst.centerx - org.centerx
+    dy = dst.centery - org.centery
+
+    norm = math.sqrt(dx**2 + dy**2)
+
+    if norm < 300:
+        return current_xy
+
+    vx = dx / norm * 5
+    vy = dy / norm * 5
+
+    return vx, vy
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -141,13 +163,18 @@ def main():
         if check_bound(kk_rct) != (True, True):
             kk_rct.move_ip(-sum_mv[0],-sum_mv[1]) #動きをなかったことにする
         screen.blit(kk_img, kk_rct)
-        
+        vx, vy = calc_orientation(
+        bb_rct,
+        kk_rct,
+       (vx, vy)
+        )
         avx = vx*bb_accs[min(tmr//500, 9)]
         avy = vy*bb_accs[min(tmr//500, 9)]
         bb_img = bb_imgs[min(tmr//500, 9)]
         bb_rct.width = bb_img.get_rect().width
         bb_rct.height = bb_img.get_rect().height
         bb_img.set_colorkey((0, 0, 0))
+        
         bb_rct.move_ip(avx, avy)
         yoko, tate = check_bound(bb_rct)
         if  not yoko:
