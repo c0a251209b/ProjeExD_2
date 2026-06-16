@@ -2,7 +2,7 @@ import os
 import random
 import sys
 import pygame as pg
-
+import time
 
 WIDTH, HEIGHT = 1100, 650
 DELTA = {
@@ -26,6 +26,33 @@ def check_bound(rct: pg.Rect) -> tuple[bool, bool]:
         tate = False
     return yoko, tate
 
+def gameover(screen: pg.Surface) -> None:
+    """
+    
+    """
+    go_scr = pg.Surface((WIDTH,HEIGHT))
+    pg.draw.rect(go_scr,(0, 0, 0),(0, 0, WIDTH, HEIGHT))
+    go_scr.set_alpha(200)
+    fonto = pg.font.Font(None, 80)
+    txt = fonto.render("Game Over",
+                       True, (255, 255, 255))
+    txt_rct = txt.get_rect()
+    txt_rct.center = (WIDTH // 2 , HEIGHT //2)
+    kk_img = pg.transform.rotozoom(pg.image.load("fig/8.png"), 0, 0.9)
+    kk_rct_left = kk_img.get_rect()
+    kk_rct_right = kk_img.get_rect()
+    kk_rct_left.centery = txt_rct.centery
+    kk_rct_right.centery = txt_rct.centery
+    kk_rct_left.right = txt_rct.right + 50
+    kk_rct_right.left = txt_rct.left - 50
+    go_scr.blit(kk_img, kk_rct_left)
+    go_scr.blit(txt, txt_rct)
+    go_scr.blit(kk_img, kk_rct_right)
+    screen.blit(go_scr,[0, 0])
+    pg.display.update()
+    time.sleep(5)
+    return  
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -43,6 +70,9 @@ def main():
     bb_rct.centerx = random.randint(0,WIDTH) #横初期座標
     bb_rct.centery = random.randint(0, HEIGHT) #縦初期座標
     vx, vy = +5, +5
+    
+    
+    
     clock = pg.time.Clock()
     tmr = 0
 
@@ -52,7 +82,8 @@ def main():
                 return
         if kk_rct.colliderect(bb_rct): # こうかとんRectと爆弾Rectが重なったら
             print("ゲームオーバー")
-            return
+            gameover(screen)
+            return 
         screen.blit(bg_img, [0, 0]) 
 
         key_lst = pg.key.get_pressed()
