@@ -1,9 +1,9 @@
+import math
 import os
 import random
 import sys
-import pygame as pg
 import time
-import math
+import pygame as pg
 
 
 WIDTH, HEIGHT = 1100, 650
@@ -30,7 +30,7 @@ def check_bound(rct: pg.Rect) -> tuple[bool, bool]:
 
 def gameover(screen: pg.Surface) -> None:
     """
-    引数：screen
+    引数：画面(screen) SurFace型
     実行内容：爆弾衝突時、こうかとん画像の切替と「Game Over」表示
     戻り値：None
     """
