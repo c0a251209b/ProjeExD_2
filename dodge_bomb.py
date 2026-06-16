@@ -70,6 +70,27 @@ def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
     bb_accs = [a for a in range(1, 11)]
     return bb_imgs, bb_accs
 
+def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
+    """
+    引数：なし
+    実行内容：飛ぶ方向に従ってこうかとん画像を切り替える
+    戻り値:
+        dict[tuple[int, int], pg.Surface]: _description_
+    """
+    kk_img = pg.image.load("fig/3.png")
+    kk_dict = {
+        ( 0, 0): pg.transform.rotozoom(kk_img, 0, 0.9),
+        (+5, 0): pg.transform.flip(kk_img, True, False),
+        (+5,-5): pg.transform.rotozoom((pg.transform.flip(kk_img, True, False)), 45, 0.9),
+        ( 0,-5): pg.transform.rotozoom((pg.transform.flip(kk_img, True, False)), 90, 0.9),
+        (-5,-5): pg.transform.rotozoom(kk_img, -45, 0.9),
+        (-5, 0): pg.transform.rotozoom(kk_img, 0, 0.9),
+        (-5,+5): pg.transform.rotozoom(kk_img, 45, 0.9),
+        ( 0,+5): pg.transform.rotozoom((pg.transform.flip(kk_img, True, False)), -90, 0.9),
+        (+5,+5): pg.transform.rotozoom((pg.transform.flip(kk_img, True, False)), -45, 0.9)
+    }
+    return kk_dict
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -90,9 +111,11 @@ def main():
     
     bb_imgs, bb_accs = init_bb_imgs()
     
+    kk_dict = get_kk_imgs()
+    
     clock = pg.time.Clock()
     tmr = 0
-
+    
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT: 
@@ -110,8 +133,11 @@ def main():
             if key_lst[key]:
                 sum_mv[0] += mv[0] #横方向の移動量
                 sum_mv[1] += mv[1] #縦方向の移動量
-
+        mv = tuple(sum_mv)    
+        if mv in kk_dict:
+            kk_img = kk_dict[mv]
         kk_rct.move_ip(sum_mv)
+        
         if check_bound(kk_rct) != (True, True):
             kk_rct.move_ip(-sum_mv[0],-sum_mv[1]) #動きをなかったことにする
         screen.blit(kk_img, kk_rct)
