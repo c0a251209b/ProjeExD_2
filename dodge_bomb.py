@@ -28,7 +28,9 @@ def check_bound(rct: pg.Rect) -> tuple[bool, bool]:
 
 def gameover(screen: pg.Surface) -> None:
     """
-    
+    引数：screen
+    実行内容：爆弾衝突時、こうかとん画像の切替と「Game Over」表示
+    戻り値：None
     """
     go_scr = pg.Surface((WIDTH,HEIGHT))
     pg.draw.rect(go_scr,(0, 0, 0),(0, 0, WIDTH, HEIGHT))
